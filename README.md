@@ -1,7 +1,7 @@
 # TodoAPI
 My older programming skills, plus a focused refresh of modern .NET and SQL Server. This is the fastest route to a paid remote job.
 
-##Test the controller with Command Line HTTP Read-Eval-Print Loop (REPL)
+## Test the controller with Command Line HTTP Read-Eval-Print Loop (REPL)
 1. Open the existing httprepl terminal, or open a new integrated terminal from Visual Studio Code by selecting Terminal > New Terminal from the main menu.
 
 2. Connect to our web API by running the following command:
