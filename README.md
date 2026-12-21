@@ -1,7 +1,18 @@
 # TodoAPI
-My older programming skills, plus a focused refresh of modern .NET and SQL Server. This is the fastest route to a paid remote job.
+This to-do API stores tasks in memory or in a database. It validates incoming requests against defined rules and returns clean JSON, so multiple frontends can share the same data.
 
-## Test the controller with Command Line HTTP Read-Eval-Print Loop (REPL)
+### Core operations (CRUD)
+Using TodoAPI (`api/todo`) as an example, a standard To-Do API performs four main operations:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/todo` | Retrieve all to-do items |
+| `GET` | `/api/todo/{id}` | Retrieve a single to-do item by ID |
+| `POST` | `/api/todo` | Create a new to-do item |
+| `PUT` | `/api/todo/{id}` | Update an existing to-do item |
+| `DELETE` | `/api/todo/{id}` | Delete a to-do item by ID |
+
+### Test the controller with Command-Line HTTP Read-Eval-Print Loop (REPL)
 1. Open the existing httprepl terminal, or open a new integrated terminal from Visual Studio Code by selecting Terminal > New Terminal from the main menu.
 
 2. Connect to our web API by running the following command:
