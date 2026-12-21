@@ -6,9 +6,14 @@ namespace TodoAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class TodoController(TodoServices todoServices) : ControllerBase
+    public class TodoController : ControllerBase
     {
-        private readonly TodoServices _todoServices = todoServices;
+        private readonly TodoServices _todoServices;
+
+        public TodoController(TodoServices todoServices)
+        {
+            _todoServices = todoServices;
+        }
 
         [HttpGet]
         public ActionResult<IEnumerable<TodoItem>> GetAll()
