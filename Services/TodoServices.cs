@@ -8,7 +8,11 @@ namespace TodoAPI.Services
 
         public TodoServices()
         {
-            todos = new List<TodoItem>();
+            todos = new List<TodoItem>
+            {
+                new TodoItem { Id = 1, Title = "Buy Groceries", IsComplete = false },
+                new TodoItem { Id = 2, Title = "Veggie", IsComplete = false }
+            };
         }
 
         public IEnumerable<TodoItem> GetAll()
