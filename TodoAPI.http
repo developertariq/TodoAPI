@@ -4,3 +4,48 @@ GET {{TodoAPI_HostAddress}}/api/todo/
 Accept: application/json
 
 ###
+
+POST {{TodoAPI_HostAddress}}/api/todo/
+Content-Type: application/json
+
+{
+  "title": "Recite Al-Quran",
+  "isComplete": true
+}   
+
+###
+
+POST {{TodoAPI_HostAddress}}/api/todo/
+Content-Type: application/json
+
+{
+  "title": "Build a Todo API",
+  "isComplete": false
+}   
+
+###
+
+POST {{TodoAPI_HostAddress}}/api/todo/
+Content-Type: application/json
+
+{
+  "title": "Buy Groceries",
+  "isComplete": false
+}   
+
+###
+
+PUT {{TodoAPI_HostAddress}}/api/todo/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "Recite the Al-Quran",
+  "isComplete": true
+} 
+
+###
+
+DELETE {{TodoAPI_HostAddress}}/api/todo/2   
+
+###
