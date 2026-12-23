@@ -23,9 +23,9 @@ namespace TodoAPI.Controllers
         }
 
         [HttpGet("{id}")]
-        public ActionResult<TodoItem> GetById(long id)
+        public ActionResult<TodoItem> Get(long id)
         {
-            var todoItem = _todoServices.GetById(id);
+            var todoItem = _todoServices.Get(id);
             if (todoItem == null)
             {
                 return NotFound();
@@ -37,7 +37,7 @@ namespace TodoAPI.Controllers
         public ActionResult<TodoItem> Create(TodoItem todoItem)
         {
             _todoServices.Add(todoItem);
-            return CreatedAtAction(nameof(GetById), new { id = todoItem.Id }, todoItem);
+            return CreatedAtAction(nameof(Get), new { id = todoItem.Id }, todoItem);
         }
 
         [HttpPut("{id}")]
@@ -48,7 +48,7 @@ namespace TodoAPI.Controllers
                 return BadRequest();
             }
 
-            var existingItem = _todoServices.GetById(id);
+            var existingItem = _todoServices.Get(id);
             if (existingItem == null)
             {
                 return NotFound();
@@ -61,7 +61,7 @@ namespace TodoAPI.Controllers
         [HttpDelete("{id}")]
         public IActionResult Delete(long id)
         {
-            var existingItem = _todoServices.GetById(id);
+            var existingItem = _todoServices.Get(id);
             if (existingItem == null)
             {
                 return NotFound();

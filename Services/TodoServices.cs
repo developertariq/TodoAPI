@@ -8,12 +8,7 @@ namespace TodoAPI.Services
 
         public TodoServices()
         {
-            todos = new List<TodoItem>( new TodoItem[]
-            {
-                new TodoItem { Id = 1, Title = "Learn C#", IsComplete = false },
-                new TodoItem { Id = 2, Title = "Build a web API", IsComplete = false },
-                new TodoItem { Id = 3, Title = "Write unit tests", IsComplete = false }
-            });
+            todos = new List<TodoItem>();
         }
 
         public IEnumerable<TodoItem> GetAll()
@@ -21,29 +16,29 @@ namespace TodoAPI.Services
             return todos;
         }
 
-        public TodoItem? GetById(long id)
+        public TodoItem? Get(long id)
         {
             return todos.FirstOrDefault(item => item.Id == id);
         }
 
         public void Add(TodoItem todoItem)
         {
+            todoItem.Id = todos.Count > 0 ? todos.Max(p => p.Id) + 1 : 1;
             todos.Add(todoItem);
         }
 
         public void Update(TodoItem todoItem)
         {
-            var existingItem = GetById(todoItem.Id);
-            if (existingItem != null)
-            {
-                existingItem.Title = todoItem.Title;
-                existingItem.IsComplete = todoItem.IsComplete;
-            }
+            var index = todos.FindIndex(p => p.Id == todoItem.Id);
+            if(index == -1)
+                return;
+
+            todos[index] = todoItem;
         }
 
         public void Delete(long id)
         {
-            var itemToRemove = GetById(id);
+            var itemToRemove = Get(id);
             if (itemToRemove != null)
             {
                 todos.Remove(itemToRemove);
