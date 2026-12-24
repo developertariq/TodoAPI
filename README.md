@@ -325,3 +325,11 @@ Transfer-Encoding: chunked
 
 9. Return to the dotnet terminal in the drop-down list in Visual Studio Code and shut down the web API by selecting CTRL+C on your keyboard.
 
+
+### Run Full Test Suite
+
+From root TodoAPI folder, run:
+
+```
+dotnet test
+```
