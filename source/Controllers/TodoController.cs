@@ -36,6 +36,9 @@ namespace TodoAPI.Controllers
         [HttpPost]
         public ActionResult<TodoItem> Create(TodoItem todoItem)
         {
+            if (string.IsNullOrWhiteSpace(todoItem.Title)){
+                return BadRequest("Title cannot be empty or whitespace.");
+            }
             _todoServices.Add(todoItem);
             return CreatedAtAction(nameof(Get), new { id = todoItem.Id }, todoItem);
         }
@@ -47,7 +50,10 @@ namespace TodoAPI.Controllers
             {
                 return BadRequest();
             }
-
+            if (string.IsNullOrWhiteSpace(todoItem.Title))
+            {
+                return BadRequest("Title cannot be empty or whitespace.");
+            }
             var existingItem = _todoServices.Get(id);
             if (existingItem == null)
             {
