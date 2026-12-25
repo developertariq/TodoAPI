@@ -15,11 +15,11 @@ Content-Type: application/json
 
 ###
 
-PUT {{TodoAPI_HostAddress}}/api/todo/1
+PUT {{TodoAPI_HostAddress}}/api/todo/2
 Content-Type: application/json
 
 {
-  "id": 1,
+  "id": 2,
   "title": "Buy Groceries",
   "isComplete": true
 }

@@ -1,51 +1,49 @@
+using Microsoft.EntityFrameworkCore;
+using TodoAPI.Data;
 using TodoAPI.Models;
 
 namespace TodoAPI.Services
 {
-    public class TodoServices
+    public class TodoService : ITodoService
     {
-        private readonly List<TodoItem> todos;
-
-        public TodoServices()
+        private readonly TodoContext _context;
+        public TodoService(TodoContext context)
         {
-            todos = new List<TodoItem>
-            {
-                new TodoItem { Id = 1, Title = "Buy Groceries", IsComplete = false },
-                new TodoItem { Id = 2, Title = "Veggie", IsComplete = false }
-            };
+            _context = context;
         }
 
-        public IEnumerable<TodoItem> GetAll()
+        public async Task<IEnumerable<TodoItem>> GetAllAsync() 
         {
-            return todos;
+            return await _context.TodoItems.AsNoTracking().ToListAsync();
+        }
+        public async Task<TodoItem?> GetAsync(long id)
+        {
+            return await _context.TodoItems.AsNoTracking().FirstOrDefaultAsync(item => item.Id == id);
+        }
+        public async Task AddAsync(TodoItem todoItem)
+        {
+            await _context.TodoItems.AddAsync(todoItem);
+            await _context.SaveChangesAsync();
         }
 
-        public TodoItem? Get(long id)
+        public async Task UpdateAsync(TodoItem todoItem)
         {
-            return todos.FirstOrDefault(item => item.Id == id);
-        }
-
-        public void Add(TodoItem todoItem)
-        {
-            todoItem.Id = todos.Count > 0 ? todos.Max(p => p.Id) + 1 : 1;
-            todos.Add(todoItem);
-        }
-
-        public void Update(TodoItem todoItem)
-        {
-            var index = todos.FindIndex(p => p.Id == todoItem.Id);
-            if(index == -1)
+            var existing = await _context.TodoItems.FindAsync(todoItem.Id);
+            if (existing == null)
                 return;
 
-            todos[index] = todoItem;
+            existing.Title = todoItem.Title;
+            existing.IsComplete = todoItem.IsComplete;
+            await _context.SaveChangesAsync();
         }
 
-        public void Delete(long id)
+        public async Task DeleteAsync(long id)
         {
-            var itemToRemove = Get(id);
+            var itemToRemove = await _context.TodoItems.FindAsync(id);
             if (itemToRemove != null)
             {
-                todos.Remove(itemToRemove);
+                _context.TodoItems.Remove(itemToRemove);
+                await _context.SaveChangesAsync();
             }
         }
     }

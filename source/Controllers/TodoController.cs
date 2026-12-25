@@ -8,24 +8,24 @@ namespace TodoAPI.Controllers
     [Route("api/[controller]")]
     public class TodoController : ControllerBase
     {
-        private readonly TodoServices _todoServices;
+        private readonly ITodoService _todoService;
 
-        public TodoController(TodoServices todoServices)
+        public TodoController(ITodoService todoService)
         {
-            _todoServices = todoServices;
+            _todoService = todoService;
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<TodoItem>> GetAll()
+        public async Task<ActionResult<IEnumerable<TodoItem>>> GetAll()
         {
-            var todos = _todoServices.GetAll();
+            var todos = await _todoService.GetAllAsync();
             return Ok(todos);
         }
 
         [HttpGet("{id}")]
-        public ActionResult<TodoItem> Get(long id)
+        public async Task<ActionResult<TodoItem>> Get(long id)
         {
-            var todoItem = _todoServices.Get(id);
+            var todoItem = await _todoService.GetAsync(id);
             if (todoItem == null)
             {
                 return NotFound();
@@ -34,17 +34,18 @@ namespace TodoAPI.Controllers
         }
 
         [HttpPost]
-        public ActionResult<TodoItem> Create(TodoItem todoItem)
+        public async Task<ActionResult<TodoItem>> Create(TodoItem todoItem)
         {
-            if (string.IsNullOrWhiteSpace(todoItem.Title)){
+            if (string.IsNullOrWhiteSpace(todoItem.Title))
+            {
                 return BadRequest("Title cannot be empty or whitespace.");
             }
-            _todoServices.Add(todoItem);
+            await _todoService.AddAsync(todoItem);
             return CreatedAtAction(nameof(Get), new { id = todoItem.Id }, todoItem);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(long id, TodoItem todoItem)
+        public async Task<IActionResult> Update(long id, TodoItem todoItem)
         {
             if (id != todoItem.Id)
             {
@@ -54,26 +55,26 @@ namespace TodoAPI.Controllers
             {
                 return BadRequest("Title cannot be empty or whitespace.");
             }
-            var existingItem = _todoServices.Get(id);
+            var existingItem = await _todoService.GetAsync(id);
             if (existingItem == null)
             {
                 return NotFound();
             }
 
-            _todoServices.Update(todoItem);
+            await _todoService.UpdateAsync(todoItem);
             return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(long id)
+        public async Task<IActionResult> Delete(long id)
         {
-            var existingItem = _todoServices.Get(id);
+            var existingItem = await _todoService.GetAsync(id);
             if (existingItem == null)
             {
                 return NotFound();
             }
 
-            _todoServices.Delete(id);
+            await _todoService.DeleteAsync(id);
             return NoContent();
         }
     }

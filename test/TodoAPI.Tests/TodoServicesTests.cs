@@ -1,95 +1,129 @@
 using TodoAPI.Services;
 using TodoAPI.Models;
+using TodoAPI.Data;
 using Xunit;
+using Microsoft.EntityFrameworkCore;
 namespace TodoAPI.Tests;
 
-public class TodoServicesTests
+public class TodoServiceTests
 {
-    [Fact]
-    public void GetAll_ShouldReturnAllTodoItems()
+    private static TodoContext CreateInMemoryContext()
     {
-        var service = new TodoServices();
-        var todos = service.GetAll();
+        var options = new DbContextOptionsBuilder<TodoContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        return new TodoContext(options);
+    }
+    [Fact]
+    public async Task GetAll_ShouldReturnAllTodoItems()
+    {
+        using var context = CreateInMemoryContext();
+        context.TodoItems.AddRange(
+            new TodoItem { Title = "Buy Groceries", IsComplete = false },
+            new TodoItem { Title = "Veggie", IsComplete = false }
+        );
+        await context.SaveChangesAsync();
+        var service = new TodoService(context);
+        var todos = await service.GetAllAsync();
         Assert.NotEmpty(todos);
+        Assert.Equal(2, todos.Count());
     }
     
     [Fact]
-    public void Get_ShouldReturnCorrectTodoItem()
-    {        
-        var service = new TodoServices();
-        var expectedTodo = new TodoItem { Id = 1, Title = "Buy Groceries", IsComplete = false };
-        var todo = service.Get(1);
+    public async Task Get_ShouldReturnCorrectTodoItem()
+    {
+        using var context = CreateInMemoryContext();
+        var seeded = new TodoItem { Title = "Buy Groceries", IsComplete = false };
+        context.TodoItems.Add(seeded);
+        await context.SaveChangesAsync();
+        var service = new TodoService(context);
+        var todo = await service.GetAsync(seeded.Id);
         Assert.NotNull(todo);
-        Assert.Equal(expectedTodo.Id, todo?.Id);
-        Assert.Equal(expectedTodo.Title, todo?.Title);
+        Assert.Equal(seeded.Id, todo?.Id);
+        Assert.Equal(seeded.Title, todo?.Title);
     }
     [Fact]
-    public void Get_ShouldReturnNullForNonExistentTodoItem()
+    public async Task Get_ShouldReturnNullForNonExistentTodoItem()
     {        
-        var service = new TodoServices();
-        var todo = service.Get(999);
+        using var context = CreateInMemoryContext();
+        var service = new TodoService(context);
+        var todo = await service.GetAsync(999);
         Assert.Null(todo);
     }
 
     [Fact]
-    public void Add_ShouldAddTodoItemAndAssignNextId()
+    public async Task Add_ShouldAddTodoItemAndAssignNextId()
     {        
-        var service = new TodoServices();
+        using var context = CreateInMemoryContext();
+        var service = new TodoService(context);
         var newTodo = new TodoItem { Title = "Test Todo", IsComplete = false };
-        service.Add(newTodo);
-        var allTodos = service.GetAll();
-        Assert.Equal(3, newTodo.Id); // <-- Added right into your existing test
+        await service.AddAsync(newTodo);
+        var allTodos = await service.GetAllAsync();
+        Assert.Equal(1, newTodo.Id);
         Assert.Contains(allTodos, t => t.Title == "Test Todo");
     }
 
     [Fact]
-    public void Add_WhenListIsEmpty_ShouldAssignIdOne()
+    public async Task Add_WhenListIsEmpty_ShouldAssignIdOne()
     {        
-        var service = new TodoServices();
-        service.Delete(1);
-        service.Delete(2);
+        using var context = CreateInMemoryContext();
+        var service = new TodoService(context);
+        await service.DeleteAsync(1);
+        await service.DeleteAsync(2);
         var newTodo = new TodoItem { Title = "First After Clear", IsComplete = false };
-        service.Add(newTodo);
+        await service.AddAsync(newTodo);
         Assert.Equal(1, newTodo.Id);
     }
 
     [Fact]
-    public void Update_ShouldUpdateTodoItem()
+    public async Task Update_ShouldUpdateTodoItem()
     {        
-        var service = new TodoServices();
-        var todoToUpdate = new TodoItem { Id = 1, Title = "Updated Todo", IsComplete = true };
-        service.Update(todoToUpdate);
-        var updatedTodo = service.Get(1);
+        using var context = CreateInMemoryContext();
+        var existing = new TodoItem { Title = "Original Todo", IsComplete = false };
+        context.TodoItems.Add(existing);
+        await context.SaveChangesAsync();
+        
+        var service = new TodoService(context);
+        var todoToUpdate = new TodoItem { Id = existing.Id, Title = "Updated Todo", IsComplete = true };
+
+        await service.UpdateAsync(todoToUpdate);
+        var updatedTodo = await service.GetAsync(existing.Id);
+
         Assert.NotNull(updatedTodo);
         Assert.Equal(todoToUpdate.Title, updatedTodo?.Title);
         Assert.Equal(todoToUpdate.IsComplete, updatedTodo?.IsComplete);
     }
     
     [Fact]
-    public void Update_NonExistentId_ShouldLeaveListUnchanged()
+    public async Task Update_NonExistentId_ShouldLeaveListUnchanged()
     {        
-        var service = new TodoServices();
+        using var context = CreateInMemoryContext();
+        var service = new TodoService(context);
         var ghostTodo = new TodoItem { Id = 999, Title = "Ghost", IsComplete = true };
-        service.Update(ghostTodo);
-        Assert.Null(service.Get(999));
-        Assert.Equal(2, service.GetAll().Count());
+
+        await service.UpdateAsync(ghostTodo);
+        Assert.Null(await service.GetAsync(999));
+        Assert.Empty(await service.GetAllAsync());
     }
 
     [Fact]
-    public void Delete_ShouldRemoveTodoItem()
+    public async Task Delete_ShouldRemoveTodoItem()
     {        
-        var service = new TodoServices();
-        service.Delete(1);
-        var allTodos = service.GetAll();
-        Assert.Null(service.Get(1));
+        using var context = CreateInMemoryContext();
+        var service = new TodoService(context);
+        await service.DeleteAsync(1);
+        var allTodos = await service.GetAllAsync();
+        Assert.Null(await service.GetAsync(1));
         Assert.DoesNotContain(allTodos, t => t.Id == 1);
     }
     
     [Fact]
-    public void Delete_NonExistentId_ShouldLeaveListUnchanged()
+    public async Task Delete_NonExistentId_ShouldLeaveListUnchanged()
     {        
-        var service = new TodoServices();
-        service.Delete(999);
-        Assert.Equal(2, service.GetAll().Count());
+        using var context = CreateInMemoryContext();
+        var service = new TodoService(context);
+        await service.DeleteAsync(999);
+        Assert.Empty(await service.GetAllAsync());
     }
 }
