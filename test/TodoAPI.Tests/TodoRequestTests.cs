@@ -22,7 +22,7 @@ public class TodoRequestTests
         return Validator.TryValidateObject(
             model, new ValidationContext(model), results, validateAllProperties: true);
     }
-    
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -45,7 +45,7 @@ public class TodoRequestTests
     [InlineData("   ")]
     public void UpdateRequest_MissingOrBlankTitle_FailsValidation(string? invalidTitle)
     {
-        var request = new UpdateTodoRequest{Title = invalidTitle!, IsComplete = true};
+        var request = new UpdateTodoRequest { Title = invalidTitle!, IsComplete = true };
         var results = new List<ValidationResult>();
 
         var isValid = Validator.TryValidateObject(
@@ -70,7 +70,7 @@ public class TodoRequestTests
     [InlineData(201, false)]
     public void UpdateRequest_TitleLength_ChecksBoundary(int length, bool expectedValid)
     {
-        var request = new UpdateTodoRequest{Title = new string('a', length), IsComplete = true};
+        var request = new UpdateTodoRequest { Title = new string('a', length), IsComplete = true };
 
         Assert.Equal(expectedValid, IsValid(request));
     }

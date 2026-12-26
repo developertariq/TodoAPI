@@ -42,7 +42,7 @@ namespace TodoAPI.Controllers
 
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(long id, UpdateTodoRequest request)
-        {          
+        {
             var todoItem = new TodoItem
             {
                 Id = id,

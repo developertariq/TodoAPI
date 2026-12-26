@@ -61,7 +61,7 @@ public class TodoServiceTests
     [Fact]
     public async Task Add_ShouldAddTodoItemAndAssignNextId()
     {
-        using var context = CreateInMemoryContext();        
+        using var context = CreateInMemoryContext();
         context.TodoItems.Add(new TodoItem { Title = "First Todo", IsComplete = false });
         await context.SaveChangesAsync();
         var service = new TodoService(context);
@@ -74,7 +74,7 @@ public class TodoServiceTests
         Assert.Contains(result, t => t.Title == "First Todo");
         Assert.Contains(result, t => t.Title == "Second Todo");
     }
-    
+
     [Fact]
     public async Task Add_WhenListIsEmpty_ShouldAssignIdOne()
     {

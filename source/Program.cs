@@ -14,8 +14,8 @@ builder.Services.AddOpenApi(options =>
 
 builder.Services.AddDbContext<TodoContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-    
-builder.Services.AddScoped<ITodoService, TodoService>(); 
+
+builder.Services.AddScoped<ITodoService, TodoService>();
 
 var app = builder.Build();
 

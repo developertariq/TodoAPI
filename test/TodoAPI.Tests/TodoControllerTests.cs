@@ -80,10 +80,10 @@ public class TodoControllerTests
         _mockService.Verify(s => s.AddAsync(It.Is<TodoItem>(t => t.Title == "Write async Moq tests" && !t.IsComplete)), Times.Once);
     }
 
-     [Fact]
+    [Fact]
     public async Task Update_ValidTodo_ReturnsNoContent()
     {
-        var updated = new UpdateTodoRequest{Title = "Updated Task", IsComplete = true};
+        var updated = new UpdateTodoRequest { Title = "Updated Task", IsComplete = true };
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
 
 
@@ -96,7 +96,7 @@ public class TodoControllerTests
     [Fact]
     public async Task Update_UsesIdFromRoute()
     {
-        var request = new UpdateTodoRequest{Title = "Updated", IsComplete = true};
+        var request = new UpdateTodoRequest { Title = "Updated", IsComplete = true };
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
 
         var result = await _controller.Update(7, request);
@@ -110,11 +110,11 @@ public class TodoControllerTests
     [Fact]
     public async Task Update_NonExistentId_ReturnsNotFound()
     {
-        var request  = new UpdateTodoRequest{Title = "Ghost", IsComplete = true};
+        var request = new UpdateTodoRequest { Title = "Ghost", IsComplete = true };
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(false);
 
 
-        var result = await _controller.Update(999, request );
+        var result = await _controller.Update(999, request);
 
         Assert.IsType<NotFoundResult>(result);
         _mockService.Verify(s => s.UpdateAsync(It.IsAny<TodoItem>()), Times.Once);
