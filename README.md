@@ -39,7 +39,6 @@ TodoAPI/
 
 ### Getting Started
 
-
 #### Prerequisites
 
 - .NET 10 SDK
@@ -50,6 +49,8 @@ TodoAPI/
 By default, source/appsettings.json connects to a local SQL Server instance using Windows Authentication. Update ConnectionStrings:DefaultConnection if needed, or store credentials safely using User Secrets:
 
 ```
+##### bash
+
 dotnet user-secrets init --project source
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=TodoDb;Trusted_Connection=True;TrustServerCertificate=True;" --project source
 ```
