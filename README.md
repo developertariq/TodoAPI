@@ -22,9 +22,10 @@ Build and start the web API by running the following command:
 dotnet run
 ```
 ### Test the controller with an Http file
-1. Open **TodoAPI.http**
-2. Add a new **CRUD** to call the `Todo` endpoint under the `###` seperator:
-3. Select the **Send Request** command above this new **CRUD** call.
+1. Install a REST client extension.
+2. Open **TodoAPI.http** file.
+3. Add a new **CRUD** to call the `Todo` endpoint under the `###` seperator.
+4. Select the **Send Request** command above this new **CRUD** call.
 
 
 To query for a all `to-do` items,
@@ -57,7 +58,7 @@ Content-Type: application/json
 ###
 ```
 
-Update `Buy Groceries` item is completed to `true` with a **PUT** request,
+Update `Build a Todo API` item is completed to `true` with a **PUT** request,
 
 ```
 PUT {{TodoAPI_HostAddress}}/api/todo/{id}
@@ -65,7 +66,7 @@ Content-Type: application/json
 
 {
   "id": {id},
-  "title": "Buy Groceries",
+  "title": "Build a Todo API",
   "isComplete": true
 } 
 
@@ -74,7 +75,7 @@ Content-Type: application/json
 
 To delete `to-do` item through the **DELETE** action,
 ```
-DELETE {{TodoAPI_HostAddress}}/api/todo/3
+DELETE {{TodoAPI_HostAddress}}/api/todo/{id}
 
 ###
 ```
