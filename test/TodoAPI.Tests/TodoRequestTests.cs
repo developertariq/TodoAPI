@@ -1,11 +1,28 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using TodoAPI.DTOs;
+using TodoAPI.Models;
 using Xunit;
 
 namespace TodoAPI.Tests;
 
 public class TodoRequestTests
 {
+    private static IList<ValidationResult> ValidateModel(object model)
+    {
+        var results = new List<ValidationResult>();
+        var context = new ValidationContext(model, serviceProvider: null, items: null);
+        Validator.TryValidateObject(model, context, results, validateAllProperties: true);
+        return results;
+    }
+
+    private static bool IsValid(object model)
+    {
+        var results = new List<ValidationResult>();
+        return Validator.TryValidateObject(
+            model, new ValidationContext(model), results, validateAllProperties: true);
+    }
+    
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -28,7 +45,7 @@ public class TodoRequestTests
     [InlineData("   ")]
     public void UpdateRequest_MissingOrBlankTitle_FailsValidation(string? invalidTitle)
     {
-        var request = new UpdateTodoRequest(1, invalidTitle!, true);
+        var request = new UpdateTodoRequest(invalidTitle!, true);
         var results = new List<ValidationResult>();
 
         var isValid = Validator.TryValidateObject(
@@ -36,5 +53,25 @@ public class TodoRequestTests
 
         Assert.False(isValid);
         Assert.Contains(results, r => r.MemberNames.Contains(nameof(UpdateTodoRequest.Title)));
+    }
+
+    [Theory]
+    [InlineData(200, true)]
+    [InlineData(201, false)]
+    public void CreateRequest_TitleLength_ChecksBoundary(int length, bool expectedValid)
+    {
+        var request = new CreateTodoRequest(new string('a', length), false);
+
+        Assert.Equal(expectedValid, IsValid(request));
+    }
+
+    [Theory]
+    [InlineData(200, true)]
+    [InlineData(201, false)]
+    public void UpdateRequest_TitleLength_ChecksBoundary(int length, bool expectedValid)
+    {
+        var request = new UpdateTodoRequest(new string('a', length), true);
+
+        Assert.Equal(expectedValid, IsValid(request));
     }
 }
