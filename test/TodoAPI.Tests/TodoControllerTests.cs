@@ -65,7 +65,7 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Create_ValidTodo_CallsAddAsyncAndReturnsCreatedAtAction()
+    public async Task Create_ValidTodo_ReturnsCreatedAtAction()
     {
         var newTodo = new TodoItem { Title = "Write async Moq tests", IsComplete = false };
         _mockService.Setup(s => s.AddAsync(It.IsAny<TodoItem>()))
@@ -85,7 +85,7 @@ public class TodoControllerTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task Create_MissingOrBlankTitle_ReturnsBadRequestWithoutCallingService(string? invalidTitle)
+    public async Task Create_MissingOrBlankTitle_ReturnsBadRequest(string? invalidTitle)
     {
         var invalidTodo = new TodoItem { Title = invalidTitle, IsComplete = false };
 
@@ -96,12 +96,10 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Update_ValidTodo_CallsUpdateAsyncAndReturnsNoContent()
+    public async Task Update_ValidTodo_ReturnsNoContent()
     {
-        var existing = new TodoItem { Id = 1, Title = "Old", IsComplete = false };
-        var updated = new TodoItem { Id = 1, Title = "New", IsComplete = true };
-        _mockService.Setup(s => s.GetAsync(1)).ReturnsAsync(existing);
-        _mockService.Setup(s => s.UpdateAsync(updated)).Returns(Task.CompletedTask);
+        var updated = new TodoItem { Id = 1, Title = "Updated Task", IsComplete = true };
+        _mockService.Setup(s => s.UpdateAsync(updated)).ReturnsAsync(true);
 
 
         var result = await _controller.Update(1, updated);
@@ -111,10 +109,9 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Update_IdMismatch_ReturnsBadRequestWithoutCallingService()
+    public async Task Update_IdMismatch_ReturnsBadRequest()
     {
         var updated = new TodoItem { Id = 2, Title = "Mismatch", IsComplete = true };
-
 
         var result = await _controller.Update(1, updated);
 
@@ -122,14 +119,14 @@ public class TodoControllerTests
         _mockService.Verify(s => s.UpdateAsync(It.IsAny<TodoItem>()), Times.Never);
     }
 
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task Update_MissingOrBlankTitle_ReturnsBadRequestWithoutCallingService(string? invalidTitle)
+    public async Task Update_MissingOrBlankTitle_ReturnsBadRequest(string? invalidTitle)
     {
         var invalidTodo = new TodoItem { Id = 1, Title = invalidTitle, IsComplete = true };
-
 
         var result = await _controller.Update(1, invalidTodo);
 
@@ -138,25 +135,22 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Update_NonExistentId_ReturnsNotFoundWithoutCallingUpdateAsync()
+    public async Task Update_NonExistentId_ReturnsNotFound()
     {
         var updated = new TodoItem { Id = 999, Title = "Ghost", IsComplete = true };
-        _mockService.Setup(s => s.GetAsync(999)).ReturnsAsync((TodoItem?)null);
+        _mockService.Setup(s => s.UpdateAsync(updated)).ReturnsAsync(false);
 
 
         var result = await _controller.Update(999, updated);
 
         Assert.IsType<NotFoundResult>(result);
-        _mockService.Verify(s => s.UpdateAsync(It.IsAny<TodoItem>()), Times.Never);
+        _mockService.Verify(s => s.UpdateAsync(updated), Times.Once);
     }
 
     [Fact]
-    public async Task Delete_ExistingId_CallsDeleteAsyncAndReturnsNoContent()
+    public async Task Delete_ExistingId_ReturnsNoContent()
     {
-        var existing = new TodoItem { Id = 1, Title = "To Delete", IsComplete = false };
-        _mockService.Setup(s => s.GetAsync(1)).ReturnsAsync(existing);
-        _mockService.Setup(s => s.DeleteAsync(1)).Returns(Task.CompletedTask);
-
+        _mockService.Setup(s => s.DeleteAsync(1)).ReturnsAsync(true);
 
         var result = await _controller.Delete(1);
 
@@ -168,14 +162,13 @@ public class TodoControllerTests
     [InlineData(0)]
     [InlineData(-1)]
     [InlineData(999)]
-    public async Task Delete_NonExistentOrBoundaryId_ReturnsNotFoundWithoutCallingDeleteAsync(long invalidId)
+    public async Task Delete_NonExistentOrBoundaryId_ReturnsNotFound(long invalidId)
     {
-        _mockService.Setup(s => s.GetAsync(invalidId)).ReturnsAsync((TodoItem?)null);
-
+        _mockService.Setup(s => s.DeleteAsync(invalidId)).ReturnsAsync(false);
 
         var result = await _controller.Delete(invalidId);
 
         Assert.IsType<NotFoundResult>(result);
-        _mockService.Verify(s => s.DeleteAsync(It.IsAny<long>()), Times.Never);
+        _mockService.Verify(s => s.DeleteAsync(invalidId), Times.Once);
     }
 }
