@@ -65,10 +65,10 @@ public class TodoControllerTests
     [Fact]
     public async Task Create_ValidTodo_ReturnsCreatedAtAction()
     {
-        var newTodo = new CreateTodoRequest ("Write async Moq tests", false );
+        var newTodo = new CreateTodoRequest { Title = "Write async Moq tests", IsComplete = false };
         _mockService.Setup(s => s.AddAsync(It.IsAny<TodoItem>()))
                     .Callback<TodoItem>(item => item.Id = 10)
-                    .Returns(Task.CompletedTask);
+                    .Returns(Task.FromResult(new TodoItem { Id = 10, Title = newTodo.Title, IsComplete = newTodo.IsComplete }));
 
         var result = await _controller.Create(newTodo);
 
@@ -83,7 +83,7 @@ public class TodoControllerTests
      [Fact]
     public async Task Update_ValidTodo_ReturnsNoContent()
     {
-        var updated = new UpdateTodoRequest("Updated Task", true);
+        var updated = new UpdateTodoRequest{Title = "Updated Task", IsComplete = true};
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
 
 
@@ -96,7 +96,7 @@ public class TodoControllerTests
     [Fact]
     public async Task Update_UsesIdFromRoute()
     {
-        var request = new UpdateTodoRequest("Updated", true);
+        var request = new UpdateTodoRequest{Title = "Updated", IsComplete = true};
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
 
         var result = await _controller.Update(7, request);
@@ -110,7 +110,7 @@ public class TodoControllerTests
     [Fact]
     public async Task Update_NonExistentId_ReturnsNotFound()
     {
-        var request  = new UpdateTodoRequest("Ghost", true);
+        var request  = new UpdateTodoRequest{Title = "Ghost", IsComplete = true};
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(false);
 
 
