@@ -14,7 +14,7 @@ namespace TodoAPI.Services
 
         public async Task<IEnumerable<TodoItem>> GetAllAsync()
         {
-            return await _context.TodoItems.AsNoTracking().ToListAsync();
+            return await _context.TodoItems.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
         }
         public async Task<TodoItem?> GetAsync(long id)
         {
@@ -34,8 +34,15 @@ namespace TodoAPI.Services
 
             existing.Title = todoItem.Title;
             existing.IsComplete = todoItem.IsComplete;
-            await _context.SaveChangesAsync();
-            return true;
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
         }
 
         public async Task<bool> DeleteAsync(long id)
@@ -44,8 +51,16 @@ namespace TodoAPI.Services
             if (existing is null) return false;
 
             _context.TodoItems.Remove(existing);
-            await _context.SaveChangesAsync();
-            return true;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
         }
     }
 }
