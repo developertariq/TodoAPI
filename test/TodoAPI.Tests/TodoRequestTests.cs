@@ -27,7 +27,7 @@ public class TodoRequestTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void MissingOrBlankTitle_FailsValidation(string? invalidTitle)
+    public void CreateRequest_MissingOrBlankTitle_FailsValidation(string? invalidTitle)
     {
         var request = new CreateTodoRequest { Title = invalidTitle!, IsComplete = false };
         var results = new List<ValidationResult>();
@@ -37,6 +37,16 @@ public class TodoRequestTests
 
         Assert.False(isValid);
         Assert.Contains(results, r => r.MemberNames.Contains(nameof(CreateTodoRequest.Title)));
+    }
+
+    [Theory]
+    [InlineData(200, true)]
+    [InlineData(201, false)]
+    public void CreateRequest_TitleLength_ChecksBoundary(int length, bool expectedValid)
+    {
+        var request = new CreateTodoRequest { Title = new string('a', length), IsComplete = false };
+
+        Assert.Equal(expectedValid, IsValid(request));
     }
 
     [Theory]
@@ -53,16 +63,6 @@ public class TodoRequestTests
 
         Assert.False(isValid);
         Assert.Contains(results, r => r.MemberNames.Contains(nameof(UpdateTodoRequest.Title)));
-    }
-
-    [Theory]
-    [InlineData(200, true)]
-    [InlineData(201, false)]
-    public void CreateRequest_TitleLength_ChecksBoundary(int length, bool expectedValid)
-    {
-        var request = new CreateTodoRequest { Title = new string('a', length), IsComplete = false };
-
-        Assert.Equal(expectedValid, IsValid(request));
     }
 
     [Theory]
