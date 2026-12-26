@@ -20,10 +20,11 @@ namespace TodoAPI.Services
         {
             return await _context.TodoItems.AsNoTracking().FirstOrDefaultAsync(item => item.Id == id);
         }
-        public async Task AddAsync(TodoItem todoItem)
+        public async Task<TodoItem> AddAsync(TodoItem todoItem)
         {
-            await _context.TodoItems.AddAsync(todoItem);
+            _context.TodoItems.Add(todoItem);
             await _context.SaveChangesAsync();
+            return todoItem;
         }
 
         public async Task<bool> UpdateAsync(TodoItem todoItem)
