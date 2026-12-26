@@ -53,7 +53,7 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Get_NonExistentOrBoundaryId_ReturnsNotFound()
+    public async Task Get_NonExistentId_ReturnsNotFound()
     {
         _mockService.Setup(s => s.GetAsync(999)).ReturnsAsync((TodoItem?)null);
 
@@ -63,7 +63,7 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Create_ValidTodo_ReturnsCreatedAtAction()
+    public async Task Create_ValidRequest_ReturnsCreatedAtAction()
     {
         var newTodo = new CreateTodoRequest { Title = "Write async Moq tests", IsComplete = false };
         _mockService.Setup(s => s.AddAsync(It.IsAny<TodoItem>()))
@@ -81,19 +81,6 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Update_ValidTodo_ReturnsNoContent()
-    {
-        var updated = new UpdateTodoRequest { Title = "Updated Task", IsComplete = true };
-        _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
-
-
-        var result = await _controller.Update(1, updated);
-
-        Assert.IsType<NoContentResult>(result);
-        _mockService.Verify(s => s.UpdateAsync(It.Is<TodoItem>(t => t.Id == 1 && t.Title == "Updated Task" && t.IsComplete)), Times.Once);
-    }
-
-    [Fact]
     public async Task Update_UsesIdFromRoute()
     {
         var request = new UpdateTodoRequest { Title = "Updated", IsComplete = true };
@@ -105,6 +92,19 @@ public class TodoControllerTests
         _mockService.Verify(s => s.UpdateAsync(
             It.Is<TodoItem>(t => t.Id == 7 && t.Title == "Updated" && t.IsComplete)),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task Update_ValidRequest_ReturnsNoContent()
+    {
+        var updated = new UpdateTodoRequest { Title = "Updated Task", IsComplete = true };
+        _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
+
+
+        var result = await _controller.Update(1, updated);
+
+        Assert.IsType<NoContentResult>(result);
+        _mockService.Verify(s => s.UpdateAsync(It.Is<TodoItem>(t => t.Id == 1 && t.Title == "Updated Task" && t.IsComplete)), Times.Once);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Delete_NonExistentOrBoundaryId_ReturnsNotFound()
+    public async Task Delete_NonExistentId_ReturnsNotFound()
     {
         _mockService.Setup(s => s.DeleteAsync(999)).ReturnsAsync(false);
 
