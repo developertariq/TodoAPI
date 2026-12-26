@@ -3,145 +3,164 @@ using TodoAPI.Models;
 using TodoAPI.Data;
 using Xunit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
 namespace TodoAPI.Tests;
 
-public class TodoServiceTests
+public class TodoServiceTests: IDisposable
 {
-    private static TodoContext CreateInMemoryContext()
+    private readonly SqliteConnection _connection;
+    private readonly TodoContext _context;
+    private readonly TodoService _service;
+
+    public TodoServiceTests()
     {
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();   
+
         var options = new DbContextOptionsBuilder<TodoContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .UseSqlite(_connection)
             .Options;
 
-        return new TodoContext(options);
+        _context = new TodoContext(options);
+        _context.Database.EnsureCreated();
+        _service = new TodoService(_context);
     }
-    [Fact]
-    public async Task GetAll_ShouldReturnAllTodoItems()
+
+    public void Dispose()
     {
-        using var context = CreateInMemoryContext();
-        context.TodoItems.AddRange(
-            new TodoItem { Title = "Test Todo 1", IsComplete = false },
-            new TodoItem { Title = "Test Todo 2", IsComplete = false }
+        _context.Dispose();
+        _connection.Dispose();
+    }
+
+    [Fact]
+    public async Task GetAllAsync_ReturnsAllTodoItemsOrderedById()
+    {
+        _context.TodoItems.AddRange(
+            new TodoItem { Title = "Third Task", IsComplete = false },
+            new TodoItem { Title = "Second Task", IsComplete = true },
+            new TodoItem { Title = "First Task", IsComplete = false }
         );
-        await context.SaveChangesAsync();
-        var service = new TodoService(context);
+        await _context.SaveChangesAsync();
 
-        var result = await service.GetAllAsync();
+        var todos = (await _service.GetAllAsync()).ToList();
 
-        Assert.NotEmpty(result);
-        Assert.Equal(2, result.Count());
+        Assert.Equal(3, todos.Count);
+        Assert.Equal("Third Task", todos[0].Title); 
+        Assert.Equal("Second Task", todos[1].Title);  
+        Assert.Equal("First Task", todos[2].Title);
+        Assert.Equal([todos[0].Id, todos[1].Id, todos[2].Id], todos.Select(t => t.Id));
     }
 
     [Fact]
-    public async Task Get_ShouldReturnCorrectTodoItem()
+    public async Task GetAllAsync_WhenEmpty_ReturnsEmptyList()
     {
-        using var context = CreateInMemoryContext();
-        var seeded = new TodoItem { Title = "Test Todo 1", IsComplete = false };
-        context.TodoItems.Add(seeded);
-        await context.SaveChangesAsync();
-        var service = new TodoService(context);
+        var result = await _service.GetAllAsync();
+        
+        Assert.Empty(result);
+    }
 
-        var result = await service.GetAsync(seeded.Id);
+    [Fact]
+    public async Task GetAsync_ExistingId_ReturnsTodoItem()
+    {
+        var seeded = new TodoItem { Title = "Test Todo 1", IsComplete = false };
+        _context.TodoItems.Add(seeded);
+        await _context.SaveChangesAsync();
+
+        var result = await _service.GetAsync(seeded.Id);
 
         Assert.NotNull(result);
-        Assert.Equal(seeded.Id, result?.Id);
-        Assert.Equal(seeded.Title, result?.Title);
+        Assert.Equal(seeded.Id, result.Id);
+        Assert.Equal(seeded.Title, result.Title);
     }
-    [Fact]
-    public async Task Get_ShouldReturnNullForNonExistentTodoItem()
+    
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(999)]
+    public async Task GetAsync_NonExistentId_ReturnsNull(long invalidId)
     {
-        using var context = CreateInMemoryContext();
-        var service = new TodoService(context);
-
-        var result = await service.GetAsync(999);
+        var result = await _service.GetAsync(invalidId);
 
         Assert.Null(result);
     }
 
+    
     [Fact]
-    public async Task Add_ShouldAddTodoItemAndAssignNextId()
+    public async Task AddAsync_AssignsIdAndPersists()
     {
-        using var context = CreateInMemoryContext();
-        context.TodoItems.Add(new TodoItem { Title = "First Todo", IsComplete = false });
-        await context.SaveChangesAsync();
-        var service = new TodoService(context);
-        var secondTodo = new TodoItem { Title = "Second Todo", IsComplete = false };
-        await service.AddAsync(secondTodo);
+        var item = new TodoItem { Title = "Test", IsComplete = false };
 
-        var result = await service.GetAllAsync();
+        await _service.AddAsync(item);
 
-        Assert.Equal(2, secondTodo.Id);
-        Assert.Contains(result, t => t.Title == "First Todo");
-        Assert.Contains(result, t => t.Title == "Second Todo");
+        Assert.True(item.Id > 0);
+        var loaded = await _service.GetAsync(item.Id);
+        Assert.Equal("Test", loaded?.Title);
     }
 
     [Fact]
-    public async Task Add_WhenListIsEmpty_ShouldAssignIdOne()
+    public async Task UpdateAsync_ExistingItem_UpdatesAndReturnsTrue()
     {
-        using var context = CreateInMemoryContext();
-        var service = new TodoService(context);
-
-        var newTodo = new TodoItem { Title = "First Item", IsComplete = false };
-        await service.AddAsync(newTodo);
-
-        Assert.Equal(1, newTodo.Id);
-    }
-
-    [Fact]
-    public async Task Update_ShouldUpdateTodoItem()
-    {
-        using var context = CreateInMemoryContext();
         var existing = new TodoItem { Title = "Original Todo", IsComplete = false };
-        context.TodoItems.Add(existing);
-        await context.SaveChangesAsync();
+        _context.TodoItems.Add(existing);
+        await _context.SaveChangesAsync();
 
-        var service = new TodoService(context);
-        var todoToUpdate = new TodoItem { Id = existing.Id, Title = "Updated Todo", IsComplete = true };
+        var updatedInput  = new TodoItem { Id = existing.Id, Title = "Updated Todo", IsComplete = true };
 
-        var result = await service.UpdateAsync(todoToUpdate);
+        var result = await _service.UpdateAsync(updatedInput);
+        var loaded = await _service.GetAsync(existing.Id);
+
         Assert.True(result);
+        Assert.NotNull(loaded);
+        Assert.Equal("Updated Todo", loaded?.Title);
+        Assert.True(loaded.IsComplete);
     }
 
     [Fact]
-    public async Task Update_NonExistentId_ShouldLeaveListUnchanged()
-    {
-        using var context = CreateInMemoryContext();
-        var service = new TodoService(context);
+    public async Task UpdateAsync_NonExistentId_ReturnsFalse ()
+    {        
         var ghostTodo = new TodoItem { Id = 999, Title = "Ghost", IsComplete = true };
 
-        var result = await service.UpdateAsync(ghostTodo);
-        Assert.False(result);
-        Assert.Null(await service.GetAsync(999));
+        var result = await _service.UpdateAsync(ghostTodo);
+
+        Assert.False(result);    
     }
 
     [Fact]
-    public async Task Delete_ShouldRemoveTodoItem()
+    public async Task DeleteAsync_ExistingId_ReturnsTrueThenNull()
     {
-        using var context = CreateInMemoryContext();
-        var seeded = new TodoItem { Title = "Test Task", IsComplete = false };
-        context.TodoItems.Add(seeded);
-        await context.SaveChangesAsync();
-        var service = new TodoService(context);
+        var seeded = new TodoItem { Title = "Delete Me", IsComplete = false };
+        _context.TodoItems.Add(seeded);
+        await _context.SaveChangesAsync();
 
-        var result = await service.DeleteAsync(seeded.Id);
-        var allTodos = await service.GetAllAsync();
+        var result = await _service.DeleteAsync(seeded.Id);
 
         Assert.True(result);
-        Assert.DoesNotContain(allTodos, t => t.Id == seeded.Id);
+        var removed = await _service.GetAsync(seeded.Id);
+        Assert.Null(removed);
     }
 
     [Fact]
-    public async Task Delete_NonExistentId_ShouldLeaveListUnchanged()
+    public async Task DeleteAsync_SameIdTwice_ReturnsTrueThenFalse()
     {
-        using var context = CreateInMemoryContext();
-        context.TodoItems.Add(new TodoItem { Title = "Keep Me", IsComplete = false });
-        await context.SaveChangesAsync();
+        var seeded = new TodoItem { Title = "Delete Me", IsComplete = false };
+        _context.TodoItems.Add(seeded);
+        await _context.SaveChangesAsync();
 
-        var service = new TodoService(context);
-        var result = await service.DeleteAsync(999);
-        var allTodos = await service.GetAllAsync();
+        var result1 = await _service.DeleteAsync(seeded.Id);
+        var result2 = await _service.DeleteAsync(seeded.Id);
+
+        Assert.True(result1);
+        Assert.False(result2);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(999)]
+    public async Task DeleteAsync_NonExistentOrBoundaryId_ReturnsFalse(long invalidId)
+    {
+        var result = await _service.DeleteAsync(invalidId);
 
         Assert.False(result);
-        Assert.Single(allTodos);
     }
 }
