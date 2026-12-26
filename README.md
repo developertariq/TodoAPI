@@ -2,6 +2,7 @@
 This to-do API stores tasks in memory or in a database. It validates incoming requests against defined rules and returns clean JSON, so multiple frontends can share the same data.
 
 ### Create the database
+Requires SQL Server Express, or change the connection string.
 ```
 dotnet ef database update --project source
 ```
