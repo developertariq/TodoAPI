@@ -48,8 +48,8 @@ TodoAPI/
 
 By default, source/appsettings.json connects to a local SQL Server instance using Windows Authentication. Update ConnectionStrings:DefaultConnection if needed, or store credentials safely using User Secrets:
 
-# ```bash
-
+``` 
+*bash*
 dotnet user-secrets init --project source
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=TodoDb;Trusted_Connection=True;TrustServerCertificate=True;" --project source
 ```
@@ -72,7 +72,7 @@ Once running, the OpenAPI JSON specification is available at:
 ```
 http://localhost:<port>/openapi/v1.json
 ```
-Press Ctrl + C in the terminal to stop the server.
+Press `Ctrl + C` in the terminal to stop the server.
 
 ### API Endpoints
 Using TodoAPI (`api/todo`) as an example, a standard To-Do API performs four main operations:
