@@ -29,7 +29,7 @@ public class TodoRequestTests
     [InlineData("   ")]
     public void MissingOrBlankTitle_FailsValidation(string? invalidTitle)
     {
-        var request = new CreateTodoRequest(invalidTitle!, false);
+        var request = new CreateTodoRequest { Title = invalidTitle!, IsComplete = false };
         var results = new List<ValidationResult>();
 
         var isValid = Validator.TryValidateObject(
@@ -45,7 +45,7 @@ public class TodoRequestTests
     [InlineData("   ")]
     public void UpdateRequest_MissingOrBlankTitle_FailsValidation(string? invalidTitle)
     {
-        var request = new UpdateTodoRequest(invalidTitle!, true);
+        var request = new UpdateTodoRequest{Title = invalidTitle!, IsComplete = true};
         var results = new List<ValidationResult>();
 
         var isValid = Validator.TryValidateObject(
@@ -60,7 +60,7 @@ public class TodoRequestTests
     [InlineData(201, false)]
     public void CreateRequest_TitleLength_ChecksBoundary(int length, bool expectedValid)
     {
-        var request = new CreateTodoRequest(new string('a', length), false);
+        var request = new CreateTodoRequest { Title = new string('a', length), IsComplete = false };
 
         Assert.Equal(expectedValid, IsValid(request));
     }
@@ -70,7 +70,7 @@ public class TodoRequestTests
     [InlineData(201, false)]
     public void UpdateRequest_TitleLength_ChecksBoundary(int length, bool expectedValid)
     {
-        var request = new UpdateTodoRequest(new string('a', length), true);
+        var request = new UpdateTodoRequest{Title = new string('a', length), IsComplete = true};
 
         Assert.Equal(expectedValid, IsValid(request));
     }
