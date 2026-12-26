@@ -6,7 +6,7 @@ namespace TodoAPI.Services
     {
         Task<IEnumerable<TodoItem>> GetAllAsync();
         Task<TodoItem?> GetAsync(long id);
-        Task AddAsync(TodoItem todoItem);
+        Task<TodoItem> AddAsync(TodoItem todoItem);
         Task<bool> UpdateAsync(TodoItem todoItem);
         Task<bool> DeleteAsync(long id);
     }
