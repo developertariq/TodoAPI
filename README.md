@@ -1,6 +1,10 @@
 # TodoAPI
 This to-do API stores tasks in memory or in a database. It validates incoming requests against defined rules and returns clean JSON, so multiple frontends can share the same data.
 
+### Create the database
+```
+dotnet ef database update --project source
+```
 ### Core operations (CRUD)
 Using TodoAPI (`api/todo`) as an example, a standard To-Do API performs four main operations:
 
