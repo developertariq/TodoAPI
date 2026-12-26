@@ -77,7 +77,7 @@ Press Ctrl + C in the terminal to stop the server.
 ### API Endpoints
 Using TodoAPI (`api/todo`) as an example, a standard To-Do API performs four main operations:
 
-**| Method | Endpoint | Description |	Success | Error |**
+| Method | Endpoint | Description |	Success | Error |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/todo` | Retrieve all to-do items (ordered by ID) | `200 OK` | - | 
 | `GET` | `/api/todo/{id}` | Retrieve a single to-do item by ID | `200 OK` | `404 Not Found` | 
