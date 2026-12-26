@@ -104,7 +104,7 @@ Accept: application/json
 
 #### Get Item by ID
 ```
-**http**
+http
 
 GET {{TodoAPI_HostAddress}}/api/todo/1
 Accept: application/json
