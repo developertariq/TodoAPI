@@ -1,10 +1,14 @@
 using System.Data.Common;
+using System.Net;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TodoAPI.Data;
+using TodoAPI.Models;
+using Xunit;
 
 namespace TodoAPI.Tests;
 
@@ -40,5 +44,21 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             var db = scope.ServiceProvider.GetRequiredService<TodoContext>();
             db.Database.EnsureCreated();
         });
+    }
+}
+
+public class TodoApiTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly HttpClient _client;
+
+    public TodoApiTests(WebApplicationFactory<Program> factory)
+        => _client = factory.CreateClient();
+
+    [Fact]
+    public async Task Post_BlankTitle_Returns400()
+    {
+        var response = await _client.PostAsJsonAsync("/api/todo", new { title = "", isComplete = false });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }
