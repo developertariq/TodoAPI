@@ -11,5 +11,12 @@ namespace TodoAPI.Data
         }
 
         public DbSet<TodoItem> TodoItems => Set<TodoItem>();
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<TodoItem>()
+                .Property(t => t.Title)
+                .HasMaxLength(200)
+                .IsRequired();
+        }
     }
 }
