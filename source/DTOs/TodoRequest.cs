@@ -8,7 +8,6 @@ public record CreateTodoRequest(
 );
 
 public record UpdateTodoRequest(
-    long Id,
     [property: Required, StringLength(200)] string Title,
     bool IsComplete
 );
