@@ -11,7 +11,7 @@ using TodoAPI.Data;
 namespace TodoAPI.Migrations
 {
     [DbContext(typeof(TodoContext))]
-    [Migration("20261225030651_InitialCreate")]
+    [Migration("20261226124832_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
