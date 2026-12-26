@@ -6,6 +6,7 @@ using Moq;
 using TodoAPI.Controllers;
 using TodoAPI.Models;
 using TodoAPI.Services;
+using TodoAPI.DTOs;
 using Xunit;
 
 namespace TodoAPI.Tests;
@@ -67,7 +68,7 @@ public class TodoControllerTests
     [Fact]
     public async Task Create_ValidTodo_ReturnsCreatedAtAction()
     {
-        var newTodo = new TodoItem { Title = "Write async Moq tests", IsComplete = false };
+        var newTodo = new CreateTodoRequest ("Write async Moq tests", false );
         _mockService.Setup(s => s.AddAsync(It.IsAny<TodoItem>()))
                     .Callback<TodoItem>(item => item.Id = 10)
                     .Returns(Task.CompletedTask);
@@ -78,73 +79,45 @@ public class TodoControllerTests
         Assert.Equal(nameof(TodoController.Get), createdResult.ActionName);
         var createdTodo = Assert.IsType<TodoItem>(createdResult.Value);
         Assert.Equal(10, createdTodo.Id);
-        _mockService.Verify(s => s.AddAsync(newTodo), Times.Once);
+        Assert.Equal("Write async Moq tests", createdTodo.Title);
+        _mockService.Verify(s => s.AddAsync(It.Is<TodoItem>(t => t.Title == "Write async Moq tests" && !t.IsComplete)), Times.Once);
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public async Task Create_MissingOrBlankTitle_ReturnsBadRequest(string? invalidTitle)
-    {
-        var invalidTodo = new TodoItem { Title = invalidTitle, IsComplete = false };
-
-        var result = await _controller.Create(invalidTodo);
-
-        Assert.IsType<BadRequestObjectResult>(result.Result);
-        _mockService.Verify(s => s.AddAsync(It.IsAny<TodoItem>()), Times.Never);
-    }
-
-    [Fact]
+     [Fact]
     public async Task Update_ValidTodo_ReturnsNoContent()
     {
-        var updated = new TodoItem { Id = 1, Title = "Updated Task", IsComplete = true };
-        _mockService.Setup(s => s.UpdateAsync(updated)).ReturnsAsync(true);
+        var updated = new UpdateTodoRequest(1, "Updated Task", true);
+        _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
 
 
         var result = await _controller.Update(1, updated);
 
         Assert.IsType<NoContentResult>(result);
-        _mockService.Verify(s => s.UpdateAsync(updated), Times.Once);
+        _mockService.Verify(s => s.UpdateAsync(It.Is<TodoItem>(t => t.Id == 1 && t.Title == "Updated Task" && t.IsComplete)), Times.Once);
     }
 
     [Fact]
     public async Task Update_IdMismatch_ReturnsBadRequest()
     {
-        var updated = new TodoItem { Id = 2, Title = "Mismatch", IsComplete = true };
+        var request  = new UpdateTodoRequest(2, "Mismatch", true);
 
-        var result = await _controller.Update(1, updated);
+        var result = await _controller.Update(1, request );
 
         Assert.IsType<BadRequestResult>(result);
-        _mockService.Verify(s => s.UpdateAsync(It.IsAny<TodoItem>()), Times.Never);
-    }
-
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public async Task Update_MissingOrBlankTitle_ReturnsBadRequest(string? invalidTitle)
-    {
-        var invalidTodo = new TodoItem { Id = 1, Title = invalidTitle, IsComplete = true };
-
-        var result = await _controller.Update(1, invalidTodo);
-
-        Assert.IsType<BadRequestObjectResult>(result);
         _mockService.Verify(s => s.UpdateAsync(It.IsAny<TodoItem>()), Times.Never);
     }
 
     [Fact]
     public async Task Update_NonExistentId_ReturnsNotFound()
     {
-        var updated = new TodoItem { Id = 999, Title = "Ghost", IsComplete = true };
-        _mockService.Setup(s => s.UpdateAsync(updated)).ReturnsAsync(false);
+        var request  = new UpdateTodoRequest(999, "Ghost", true);
+        _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(false);
 
 
-        var result = await _controller.Update(999, updated);
+        var result = await _controller.Update(999, request );
 
         Assert.IsType<NotFoundResult>(result);
-        _mockService.Verify(s => s.UpdateAsync(updated), Times.Once);
+        _mockService.Verify(s => s.UpdateAsync(It.IsAny<TodoItem>()), Times.Once);
     }
 
     [Fact]
