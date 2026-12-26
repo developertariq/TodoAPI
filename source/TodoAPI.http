@@ -4,7 +4,10 @@ GET {{TodoAPI_HostAddress}}/api/todo/
 Accept: application/json
 
 ###
+GET {{TodoAPI_HostAddress}}/api/todo/2
+Accept: application/json
 
+###
 POST {{TodoAPI_HostAddress}}/api/todo/
 Content-Type: application/json
 
@@ -15,17 +18,17 @@ Content-Type: application/json
 
 ###
 
-PUT {{TodoAPI_HostAddress}}/api/todo/2
+PUT {{TodoAPI_HostAddress}}/api/todo/7
 Content-Type: application/json
 
 {
-  "id": 2,
+  "id": 7,
   "title": "Buy Groceries",
-  "isComplete": true
+  "isComplete": false
 }
 
 ###
 
-DELETE {{TodoAPI_HostAddress}}/api/todo/3
+DELETE {{TodoAPI_HostAddress}}/api/todo/6
 
 ###

@@ -55,27 +55,14 @@ namespace TodoAPI.Controllers
             {
                 return BadRequest("Title cannot be empty or whitespace.");
             }
-            var existingItem = await _todoService.GetAsync(id);
-            if (existingItem == null)
-            {
-                return NotFound();
-            }
 
-            await _todoService.UpdateAsync(todoItem);
-            return NoContent();
+            return await _todoService.UpdateAsync(todoItem) ? NoContent() : NotFound();
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {
-            var existingItem = await _todoService.GetAsync(id);
-            if (existingItem == null)
-            {
-                return NotFound();
-            }
-
-            await _todoService.DeleteAsync(id);
-            return NoContent();
+            return await _todoService.DeleteAsync(id) ? NoContent() : NotFound();
         }
     }
 }

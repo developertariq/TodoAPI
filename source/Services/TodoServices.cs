@@ -12,7 +12,7 @@ namespace TodoAPI.Services
             _context = context;
         }
 
-        public async Task<IEnumerable<TodoItem>> GetAllAsync() 
+        public async Task<IEnumerable<TodoItem>> GetAllAsync()
         {
             return await _context.TodoItems.AsNoTracking().ToListAsync();
         }
@@ -26,25 +26,25 @@ namespace TodoAPI.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(TodoItem todoItem)
+        public async Task<bool> UpdateAsync(TodoItem todoItem)
         {
             var existing = await _context.TodoItems.FindAsync(todoItem.Id);
-            if (existing == null)
-                return;
+            if (existing is null) return false;
 
             existing.Title = todoItem.Title;
             existing.IsComplete = todoItem.IsComplete;
             await _context.SaveChangesAsync();
+            return true;
         }
 
-        public async Task DeleteAsync(long id)
+        public async Task<bool> DeleteAsync(long id)
         {
-            var itemToRemove = await _context.TodoItems.FindAsync(id);
-            if (itemToRemove != null)
-            {
-                _context.TodoItems.Remove(itemToRemove);
-                await _context.SaveChangesAsync();
-            }
+            var existing = await _context.TodoItems.FindAsync(id);
+            if (existing is null) return false;
+
+            _context.TodoItems.Remove(existing);
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }
