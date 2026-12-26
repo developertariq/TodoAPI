@@ -1,7 +1,7 @@
 using TodoAPI.Models;
 using TodoAPI.Services;
 using Microsoft.AspNetCore.Mvc;
-
+using TodoAPI.DTOs;
 namespace TodoAPI.Controllers
 {
     [ApiController]
@@ -34,28 +34,31 @@ namespace TodoAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<TodoItem>> Create(TodoItem todoItem)
+        public async Task<ActionResult<TodoItem>> Create(CreateTodoRequest request)
         {
-            if (string.IsNullOrWhiteSpace(todoItem.Title))
+            var todoItem = new TodoItem
             {
-                return BadRequest("Title cannot be empty or whitespace.");
-            }
+                Title = request.Title,
+                IsComplete = request.IsComplete
+            };
+
             await _todoService.AddAsync(todoItem);
             return CreatedAtAction(nameof(Get), new { id = todoItem.Id }, todoItem);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(long id, TodoItem todoItem)
-        {
-            if (id != todoItem.Id)
+        public async Task<IActionResult> Update(long id, UpdateTodoRequest request)
+        {            
+            if (id != request.Id)
             {
                 return BadRequest();
             }
-            if (string.IsNullOrWhiteSpace(todoItem.Title))
+            var todoItem = new TodoItem
             {
-                return BadRequest("Title cannot be empty or whitespace.");
-            }
-
+                Id = request.Id,
+                Title = request.Title,
+                IsComplete = request.IsComplete
+            };
             return await _todoService.UpdateAsync(todoItem) ? NoContent() : NotFound();
         }
 
