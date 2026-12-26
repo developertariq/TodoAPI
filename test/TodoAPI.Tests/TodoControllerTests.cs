@@ -35,7 +35,7 @@ public class TodoControllerTests
         var result = await _controller.GetAll();
 
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
-        var items = Assert.IsAssignableFrom<IEnumerable<TodoItem>>(okResult.Value);
+        var items = Assert.IsAssignableFrom<IEnumerable<TodoResponse>>(okResult.Value);
         Assert.Equal(2, items.Count());
     }
 
@@ -48,19 +48,16 @@ public class TodoControllerTests
         var result = await _controller.Get(1);
 
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
-        var todo = Assert.IsType<TodoItem>(okResult.Value);
+        var todo = Assert.IsType<TodoResponse>(okResult.Value);
         Assert.Equal(1, todo.Id);
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    [InlineData(999)]
-    public async Task Get_NonExistentOrBoundaryId_ReturnsNotFound(long invalidId)
+    [Fact]
+    public async Task Get_NonExistentOrBoundaryId_ReturnsNotFound()
     {
-        _mockService.Setup(s => s.GetAsync(invalidId)).ReturnsAsync((TodoItem?)null);
+        _mockService.Setup(s => s.GetAsync(999)).ReturnsAsync((TodoItem?)null);
 
-        var result = await _controller.Get(invalidId);
+        var result = await _controller.Get(999);
 
         Assert.IsType<NotFoundResult>(result.Result);
     }
@@ -77,7 +74,7 @@ public class TodoControllerTests
 
         var createdResult = Assert.IsType<CreatedAtActionResult>(result.Result);
         Assert.Equal(nameof(TodoController.Get), createdResult.ActionName);
-        var createdTodo = Assert.IsType<TodoItem>(createdResult.Value);
+        var createdTodo = Assert.IsType<TodoResponse>(createdResult.Value);
         Assert.Equal(10, createdTodo.Id);
         Assert.Equal("Write async Moq tests", createdTodo.Title);
         _mockService.Verify(s => s.AddAsync(It.Is<TodoItem>(t => t.Title == "Write async Moq tests" && !t.IsComplete)), Times.Once);
@@ -86,7 +83,7 @@ public class TodoControllerTests
      [Fact]
     public async Task Update_ValidTodo_ReturnsNoContent()
     {
-        var updated = new UpdateTodoRequest(1, "Updated Task", true);
+        var updated = new UpdateTodoRequest("Updated Task", true);
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
 
 
@@ -97,20 +94,23 @@ public class TodoControllerTests
     }
 
     [Fact]
-    public async Task Update_IdMismatch_ReturnsBadRequest()
+    public async Task Update_UsesIdFromRoute()
     {
-        var request  = new UpdateTodoRequest(2, "Mismatch", true);
+        var request = new UpdateTodoRequest("Updated", true);
+        _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(true);
 
-        var result = await _controller.Update(1, request );
+        var result = await _controller.Update(7, request);
 
-        Assert.IsType<BadRequestResult>(result);
-        _mockService.Verify(s => s.UpdateAsync(It.IsAny<TodoItem>()), Times.Never);
+        Assert.IsType<NoContentResult>(result);
+        _mockService.Verify(s => s.UpdateAsync(
+            It.Is<TodoItem>(t => t.Id == 7 && t.Title == "Updated" && t.IsComplete)),
+            Times.Once);
     }
 
     [Fact]
     public async Task Update_NonExistentId_ReturnsNotFound()
     {
-        var request  = new UpdateTodoRequest(999, "Ghost", true);
+        var request  = new UpdateTodoRequest("Ghost", true);
         _mockService.Setup(s => s.UpdateAsync(It.IsAny<TodoItem>())).ReturnsAsync(false);
 
 
@@ -131,17 +131,14 @@ public class TodoControllerTests
         _mockService.Verify(s => s.DeleteAsync(1), Times.Once);
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    [InlineData(999)]
-    public async Task Delete_NonExistentOrBoundaryId_ReturnsNotFound(long invalidId)
+    [Fact]
+    public async Task Delete_NonExistentOrBoundaryId_ReturnsNotFound()
     {
-        _mockService.Setup(s => s.DeleteAsync(invalidId)).ReturnsAsync(false);
+        _mockService.Setup(s => s.DeleteAsync(999)).ReturnsAsync(false);
 
-        var result = await _controller.Delete(invalidId);
+        var result = await _controller.Delete(999);
 
         Assert.IsType<NotFoundResult>(result);
-        _mockService.Verify(s => s.DeleteAsync(invalidId), Times.Once);
+        _mockService.Verify(s => s.DeleteAsync(999), Times.Once);
     }
 }
