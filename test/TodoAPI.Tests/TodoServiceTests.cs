@@ -111,7 +111,7 @@ public class TodoServiceTests: IDisposable
 
         Assert.True(result);
         Assert.NotNull(loaded);
-        Assert.Equal("Updated Todo", loaded?.Title);
+        Assert.Equal("Updated Todo", loaded.Title);
         Assert.True(loaded.IsComplete);
     }
 
