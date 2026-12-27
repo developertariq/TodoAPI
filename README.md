@@ -177,8 +177,8 @@ Content-Type: application/json; charset=utf-8
 ```
 
 #### Update an Item (`PUT /api/todo/{id}`)
-```
-**Note:** The item ID is passed in the route URL only—no id field is required in the JSON body.
+<code><strong>Note:</strong> The item ID is passed in the route URL only—no id field is required in the JSON body.</code>
+
 ```
 **Request:**
 ```http
