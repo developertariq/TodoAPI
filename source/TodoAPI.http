@@ -1,34 +1,65 @@
 @TodoAPI_HostAddress = http://localhost:5180
 
-GET {{TodoAPI_HostAddress}}/api/todo/
+### List all (expect 200)
+GET {{TodoAPI_HostAddress}}/api/todo
 Accept: application/json
 
-###
-GET {{TodoAPI_HostAddress}}/api/todo/2
+### Get one (expect 200, or 404 if the ID doesn't exist)
+GET {{TodoAPI_HostAddress}}/api/todo/1
 Accept: application/json
 
-###
-POST {{TodoAPI_HostAddress}}/api/todo/
+### Create (expect 201)
+POST {{TodoAPI_HostAddress}}/api/todo
 Content-Type: application/json
 
 {
-  "title": "Build a Todo API",
-  "isComplete": false
-}   
-
-###
-
-PUT {{TodoAPI_HostAddress}}/api/todo/7
-Content-Type: application/json
-
-{
-  "id": 7,
-  "title": "Buy Groceries",
+  "title": "First task",
   "isComplete": false
 }
 
+### Create with a blank title (expect 400)
+POST {{TodoAPI_HostAddress}}/api/todo
+Content-Type: application/json
+
+{
+  "title": "",
+  "isComplete": false
+}
+
+### Update (expect 204)
+PUT {{TodoAPI_HostAddress}}/api/todo/1
+Content-Type: application/json
+
+{
+  "title": "Updated task",
+  "isComplete": true
+}
+
+### Delete (expect 204; run it again and expect 404)
+DELETE {{TodoAPI_HostAddress}}/api/todo/1
+DELETE {{TodoAPI_HostAddress}}/api/todo/1
+
 ###
 
-DELETE {{TodoAPI_HostAddress}}/api/todo/6
+# Create (expect 201 Created, with a Location header)
+curl -i -X POST http://localhost:5180/api/todo \
+  -H "Content-Type: application/json" \
+  -d '{"title":"First","isComplete":false}'
 
+# List (expect 200 and a JSON array)
+curl -i http://localhost:5180/api/todo
+
+# Update (expect 204 No Content)
+curl -i -X PUT http://localhost:5180/api/todo/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Updated","isComplete":true}'
+
+# Blank title (expect 400 with an error body)
+curl -i -X POST http://localhost:5180/api/todo \
+  -H "Content-Type: application/json" \
+  -d '{"title":"","isComplete":false}'
+
+# Delete twice (expect 204, then 404)
+curl -i -X DELETE http://localhost:5180/api/todo/1
+curl -i -X DELETE http://localhost:5180/api/todo/1
 ###
