@@ -13,7 +13,7 @@ POST {{TodoAPI_HostAddress}}/api/todo
 Content-Type: application/json
 
 {
-  "title": "First task",
+  "title": "Build a To-do API",
   "isComplete": false
 }
 
