@@ -13,29 +13,7 @@ A RESTful To-Do Web API built with ASP.NET Core (.NET 10) and Entity Framework C
 - **Comprehensive Test Suite:** Includes controller unit tests (Moq), DTO validation tests, service tests (SQLite in-memory), and end-to-end HTTP integration tests (`WebApplicationFactory`).
 
 ### Project Structure
-
-TodoAPI/
-├── source/
-│   ├── Controllers/
-│   │   └── TodoController.cs
-│   ├── Data/
-│   │   └── TodoContext.cs
-│   ├── DTOs/
-│   │   └── TodoRequests.cs
-│   ├── Migrations/
-│   ├── Models/
-│   │   └── TodoItem.cs
-│   ├── Services/
-│   │   ├── ITodoService.cs
-│   │   └── TodoService.cs
-│   ├── Program.cs
-│   └── TodoAPI.http
-└── test/
-    └── TodoAPI.Tests/
-        ├── TodoApiTests.cs
-        ├── TodoControllerTests.cs
-        ├── TodoRequestTests.cs
-        └── TodoServiceTests.cs
+<svg class="light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 303.6 512" width="303.6" height="512" id="m65badb__root" data-diagram-type="ascii"><g class="mercat mercat-ascii"><g class="m-edge" id="m65badb__edge__pt__a1__0" data-role="connector"><line x1="19.25" y1="47" x2="36.25" y2="47" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a2__0" data-role="connector"><line x1="53.25" y1="69" x2="70.25" y2="69" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a3__0" data-role="connector"><line x1="87.25" y1="91" x2="104.25" y2="91" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a4__0" data-role="connector"><line x1="53.25" y1="113" x2="70.25" y2="113" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a5__0" data-role="connector"><line x1="87.25" y1="135" x2="104.25" y2="135" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a6__0" data-role="connector"><line x1="53.25" y1="157" x2="70.25" y2="157" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a7__0" data-role="connector"><line x1="87.25" y1="179" x2="104.25" y2="179" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a8__0" data-role="connector"><line x1="53.25" y1="201" x2="70.25" y2="201" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a9__0" data-role="connector"><line x1="53.25" y1="223" x2="70.25" y2="223" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a10__0" data-role="connector"><line x1="87.25" y1="245" x2="104.25" y2="245" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a11__0" data-role="connector"><line x1="53.25" y1="267" x2="70.25" y2="267" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a12__0" data-role="connector"><line x1="87.25" y1="289" x2="104.25" y2="289" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a13__0" data-role="connector"><line x1="87.25" y1="311" x2="104.25" y2="311" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a14__0" data-role="connector"><line x1="53.25" y1="333" x2="70.25" y2="333" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a15__0" data-role="connector"><line x1="53.25" y1="355" x2="70.25" y2="355" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a16__0" data-role="connector"><line x1="19.25" y1="377" x2="36.25" y2="377" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a17__0" data-role="connector"><line x1="53.25" y1="399" x2="70.25" y2="399" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a18__0" data-role="connector"><line x1="87.25" y1="421" x2="104.25" y2="421" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a19__0" data-role="connector"><line x1="87.25" y1="443" x2="104.25" y2="443" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a20__0" data-role="connector"><line x1="87.25" y1="465" x2="104.25" y2="465" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__a21__0" data-role="connector"><line x1="87.25" y1="487" x2="104.25" y2="487" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__pt__0" data-role="connector"><line x1="19.25" y1="47" x2="19.25" y2="377" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__pt__1" data-role="connector"><line x1="53.25" y1="69" x2="53.25" y2="355" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__pt__2" data-role="connector"><line x1="87.25" y1="289" x2="87.25" y2="311" class="m-path bus-line"/></g><g class="m-edge" id="m65badb__edge__pt__pt__3" data-role="connector"><line x1="87.25" y1="421" x2="87.25" y2="487" class="m-path bus-line"/></g></g></svg><img width="304" height="512" alt="diagram" src="https://github.com/user-attachments/assets/0cd03aeb-b43c-47b3-b431-67930ec129a3" />
 
 ### Getting Started
 
@@ -49,7 +27,6 @@ TodoAPI/
 By default, source/appsettings.json connects to a local SQL Server instance using Windows Authentication. Update ConnectionStrings:DefaultConnection if needed, or store credentials safely using User Secrets:
 
 ```bash
-
 dotnet user-secrets init --project source
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=TodoDb;Trusted_Connection=True;TrustServerCertificate=True;" --project source
 ```
@@ -57,22 +34,22 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;
 #### 2. Create the Database
 
 Apply the EF Core migrations to create the database and TodoItems table:
-```
+```bash
 dotnet ef database update --project source
 ```
 
 #### 3. Build and Run the API
 
 Start the application from the repository root:
-```
+```bash
 dotnet run --project source
 ```
 
 Once running, the OpenAPI JSON specification is available at:
-```
+```text
 http://localhost:<port>/openapi/v1.json
 ```
-Press Ctrl + C in the terminal to stop the server.
+Press `Ctrl + C` in the terminal to stop the server.
 
 ### API Endpoints
 Using TodoAPI (`api/todo`) as an example, a standard To-Do API performs four main operations:
@@ -93,8 +70,7 @@ You can test the endpoints directly in Visual Studio or VS Code (with the **REST
 
 #### Get All Items
 
-```
-**http**
+```http
 
 GET {{TodoAPI_HostAddress}}/api/todo/
 Accept: application/json
@@ -103,8 +79,7 @@ Accept: application/json
 ```
 
 #### Get Item by ID
-```
-http
+```http
 
 GET {{TodoAPI_HostAddress}}/api/todo/1
 Accept: application/json
@@ -113,8 +88,7 @@ Accept: application/json
 ```
 
 #### Create a New Item
-```
-**http**
+```http
 
 POST {{TodoAPI_HostAddress}}/api/todo/
 Content-Type: application/json
@@ -131,8 +105,7 @@ Content-Type: application/json
 
 **Note:** The item ID is passed in the route URL only—no id field is required in the JSON body.
 
-```
-**http**
+```http
 
 PUT {{TodoAPI_HostAddress}}/api/todo/{id}
 Content-Type: application/json
@@ -146,8 +119,7 @@ Content-Type: application/json
 ```
 
 #### Delete an Item
-```
-**http**
+```http
 
 DELETE {{TodoAPI_HostAddress}}/api/todo/1
 
@@ -157,8 +129,7 @@ DELETE {{TodoAPI_HostAddress}}/api/todo/1
 ### Running Tests
 
 Run the full test suite (unit, validation, SQLite service, and HTTP integration tests) from the repository root:
-```
-**bash**
+```bash
 dotnet test
 ```
 
