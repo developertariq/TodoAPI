@@ -208,8 +208,3 @@ Run the full test suite (unit, validation, SQLite service, and HTTP integration 
 ```bash
 dotnet test
 ```
-
-## Acknowledgements
-
-- Started from Microsoft Learn's "Create a web API with ASP.NET Core" tutorial, then extended with DTOs, EF Core and SQL Server, validation and tests.
-- Code review, test suggestions and README feedback from Claude (Anthropic).
