@@ -177,9 +177,9 @@ Content-Type: application/json; charset=utf-8
 ```
 
 #### Update an Item (`PUT /api/todo/{id}`)
-<pre><code><strong>Note:</strong> The item ID is passed in the route URL only—no id field is required in the JSON body.</code></pre>
 
-```
+**Note:** The item ID is passed in the route URL only—no id field is required in the JSON body.
+
 **Request:**
 ```http
 PUT {{TodoAPI_HostAddress}}/api/todo/1
@@ -212,7 +212,7 @@ DELETE {{TodoAPI_HostAddress}}/api/todo/1
 ###
 ```
 
-``bash
+```bash
 curl -i -X DELETE http://localhost:5180/api/todo/1
 ``
 
