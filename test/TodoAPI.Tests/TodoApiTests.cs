@@ -5,60 +5,70 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TodoAPI.Data;
 using TodoAPI.Models;
+using TodoAPI.DTOs;
 using Xunit;
 
 namespace TodoAPI.Tests;
 
-public class CustomWebApplicationFactory : WebApplicationFactory<Program>
-{
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.ConfigureServices(services =>
-        {
-            // Remove the existing SQL Server DbContext registration
-            var dbContextDescriptor = services.SingleOrDefault(
-                d => d.ServiceType == typeof(DbContextOptions<TodoContext>));
-            if (dbContextDescriptor != null)
-                services.Remove(dbContextDescriptor);
-
-            // Register a single open SQLite in-memory connection for the test host
-            services.AddSingleton<DbConnection>(container =>
-            {
-                var connection = new SqliteConnection("DataSource=:memory:");
-                connection.Open();
-                return connection;
-            });
-
-            services.AddDbContext<TodoContext>((container, options) =>
-            {
-                var connection = container.GetRequiredService<DbConnection>();
-                options.UseSqlite(connection);
-            });
-
-            // Create the schema without running SQL Server migrations
-            var sp = services.BuildServiceProvider();
-            using var scope = sp.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<TodoContext>();
-            db.Database.EnsureCreated();
-        });
-    }
-}
-
-public class TodoApiTests : IClassFixture<WebApplicationFactory<Program>>
+public class TodoApiTests : IClassFixture<TodoApiFactory>
 {
     private readonly HttpClient _client;
-
-    public TodoApiTests(WebApplicationFactory<Program> factory)
-        => _client = factory.CreateClient();
+    public TodoApiTests(TodoApiFactory factory) => _client = factory.CreateClient();
 
     [Fact]
     public async Task Post_BlankTitle_Returns400()
     {
         var response = await _client.PostAsJsonAsync("/api/todo", new { title = "", isComplete = false });
-
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Post_ThenGet_ReturnsCreatedItem()
+    {
+        var created = await _client.PostAsJsonAsync("/api/todo", new { title = "Integration", isComplete = false });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        var item = await created.Content.ReadFromJsonAsync<TodoResponse>();
+        var fetched = await _client.GetAsync($"/api/todo/{item!.Id}");
+        Assert.Equal(HttpStatusCode.OK, fetched.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_ExistingItem_Returns204()
+    {
+        var created = await _client.PostAsJsonAsync("/api/todo", new { title = "Integration", isComplete = false });
+        var item = await created.Content.ReadFromJsonAsync<TodoResponse>();
+
+        var updated = await _client.PutAsJsonAsync($"/api/todo/{item!.Id}", new { title = "Integration", isComplete = true });
+        Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_NonExistingItem_Returns404()
+    {
+        var updated = await _client.PutAsJsonAsync($"/api/todo/999", new { title = "Integration", isComplete = true });
+        Assert.Equal(HttpStatusCode.NotFound, updated.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_ExistingItem_Returns204()
+    {
+        var created = await _client.PostAsJsonAsync("/api/todo", new { title = "Integration", isComplete = false });
+        var item = await created.Content.ReadFromJsonAsync<TodoResponse>();
+
+        var updated = await _client.DeleteAsync($"/api/todo/{item!.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_NonExistingItem_Returns404()
+    {
+        var updated = await _client.DeleteAsync($"/api/todo/999");
+        Assert.Equal(HttpStatusCode.NotFound, updated.StatusCode);
     }
 }
