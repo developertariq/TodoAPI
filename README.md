@@ -36,7 +36,7 @@ If you use SQL authentication (User Id and Password), keep the password out of G
 
 ```bash
 dotnet user-secrets init --project source
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=<SERRVER-NAME>;Database=TodoDb;User Id=sa;Password=<your-password>;TrustServerCertificate=True;" --project source
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=<SERVER-NAME>;Database=TodoDb;User Id=sa;Password=<your-password>;TrustServerCertificate=True;" --project source
 ```
 
 ### 2. Create the Database
