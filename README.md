@@ -221,7 +221,7 @@ curl -i -X DELETE http://localhost:5180/api/todo/1
 HTTP/1.1 204 No Content
 ```
 
-*`(Requesting or deleting a non-existent ID returns `404 Not Found`.)`*
+*(Requesting or deleting a non-existent ID returns `404 Not Found`.)*
 
 ### Running Tests
 
